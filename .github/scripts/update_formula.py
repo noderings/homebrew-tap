@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """Point Formula/nr.rb at the latest noderings/cli release."""
 import json
+import os
 import re
 import sys
 import urllib.request
+from urllib.parse import urlparse
 
 REPO = "noderings/cli"
 FORMULA = "Formula/nr.rb"
 
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "noderings-tap"})
+    headers = {"User-Agent": "noderings-tap"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token and urlparse(url).hostname == "api.github.com":
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode()
 
